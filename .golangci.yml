@@ -1,0 +1,15 @@
+version: "2"
+
+linters:
+  default: standard # errcheck, govet, ineffassign, staticcheck, unused
+
+formatters:
+  enable:
+    - gofmt
+
+issues:
+  # Existing code has unchecked errors, so report only what a branch adds.
+  # List everything with: make lint LINT_ARGS="--new-from-merge-base="
+  new-from-merge-base: main
+  max-issues-per-linter: 0
+  max-same-issues: 0
