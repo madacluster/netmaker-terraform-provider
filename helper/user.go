@@ -102,11 +102,29 @@ func (c *Client) UpdateUser(user models.User) error {
 	return nil
 }
 
+// UpdateUserNetworks replaces the networks of a non-admin user. Netmaker ignores
+// networks sent to the endpoint that UpdateUser calls.
+func (c *Client) UpdateUserNetworks(user models.User) error {
+	rb, err := json.Marshal(user)
+	if err != nil {
+		return err
+	}
+
+	req, err := http.NewRequest("PUT", fmt.Sprintf("%s/api/users/networks/%s", c.HostURL, user.UserName), strings.NewReader(string(rb)))
+	if err != nil {
+		return err
+	}
+
+	_, err = c.doRequest(req)
+	return err
+}
+
 func CreateUserSchema() map[string]*schema.Schema {
 	return map[string]*schema.Schema{
 		"username": {
 			Type:     schema.TypeString,
 			Required: true,
+			ForceNew: true,
 		},
 		"password": {
 			Type:      schema.TypeString,
@@ -176,5 +194,16 @@ func SetUserSchemaData(d *schema.ResourceData, user *models.User) error {
 
 func (c *Client) UpdateUserFromSchema(d *schema.ResourceData) (*models.User, error) {
 	user := CreateUserFromSchemaData(d)
-	return user, c.UpdateUser(*user)
+	// Netmaker rejects an empty password, so removing it from the config keeps the current one.
+	if d.HasChange("password") && user.Password != "" {
+		if err := c.UpdateUser(*user); err != nil {
+			return nil, err
+		}
+	}
+	if d.HasChange("networks") {
+		if err := c.UpdateUserNetworks(*user); err != nil {
+			return nil, err
+		}
+	}
+	return user, nil
 }
