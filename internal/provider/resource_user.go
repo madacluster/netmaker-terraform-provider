@@ -63,10 +63,11 @@ func resourceUserRead(ctx context.Context, d *schema.ResourceData, meta interfac
 func resourceUserUpdate(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
 	// use the meta value to retrieve your client from the provider configure method
 	client := meta.(*helper.Client)
-	// UserID := d.Id()
-	if d.HasChangesExcept("password") {
+	if d.HasChanges("password", "networks") {
 		_, err := client.UpdateUserFromSchema(d)
 		if err != nil {
+			// Keep the old values in state so the next apply retries the change.
+			d.Partial(true)
 			return diag.FromErr(err)
 		}
 		d.Set("last_updated", time.Now().Format(time.RFC850))
