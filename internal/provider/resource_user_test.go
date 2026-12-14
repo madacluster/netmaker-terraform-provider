@@ -19,6 +19,7 @@ func TestAccResourceUser(t *testing.T) {
 				Check: resource.ComposeTestCheckFunc(
 					resource.TestMatchResourceAttr(
 						"netmaker_user.foo", "username", regexp.MustCompile("^netmakertes")),
+					resource.TestCheckResourceAttr("netmaker_user.foo", "networks.0", "netmakertes"),
 				),
 			},
 		},

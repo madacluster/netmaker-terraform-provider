@@ -2,8 +2,6 @@ package provider
 
 import (
 	"context"
-	"strconv"
-	"time"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
@@ -39,17 +37,18 @@ func dataSourceAccessKeyRead(ctx context.Context, d *schema.ResourceData, meta i
 	// Warning or errors can be collected in a slice type
 	var diags diag.Diagnostics
 
-	key, err := client.GetKey(accessKeyID, netID)
+	key, err := client.GetKey(netID, accessKeyID)
 	if err != nil {
 		return diag.FromErr(err)
+	}
+	if key == nil {
+		return diag.Errorf("access key %q not found in network %q", accessKeyID, netID)
 	}
 	err = helper.SetAccessKeySchemaData(d, key, netID)
 
 	if err != nil {
 		return diag.FromErr(err)
 	}
-	// always run
-	d.SetId(strconv.FormatInt(time.Now().Unix(), 10))
 
 	return diags
 }

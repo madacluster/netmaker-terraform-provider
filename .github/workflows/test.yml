@@ -68,7 +68,23 @@ jobs:
     - name: Get dependencies
       run: |
         go mod download
-        
+
+    - name: Start Netmaker
+      run: |
+        docker compose up -d
+        for i in $(seq 1 30); do
+          if curl -sf http://localhost:8081/api/users/adm/hasadmin; then exit 0; fi
+          sleep 2
+        done
+        echo "Netmaker did not answer within 60 seconds"
+        exit 1
+
+    # Some acceptance tests read the netmakertest network but don't create it.
+    # This also creates the admin user.
+    - name: Seed Netmaker
+      run: |
+        go test ./helper/ -run '^TestClient_CreateNetwork$' -count=1
+
     - name: TF acceptance tests
       timeout-minutes: 10
       env:
@@ -81,4 +97,8 @@ jobs:
         # SOME_VAR: ${{ secrets.SOME_VAR }}
 
       run: |
-        go test -v -cover ./internal/provider/
+        go test -v -cover -count=1 ./internal/provider/
+
+    - name: Netmaker logs
+      if: failure()
+      run: docker compose logs netmaker

@@ -54,7 +54,7 @@ func resourceUserRead(ctx context.Context, d *schema.ResourceData, meta interfac
 		return diag.FromErr(err)
 	}
 
-	if helper.SetUserSchemaData(d, user) != nil {
+	if err := helper.SetUserSchemaData(d, user); err != nil {
 		return diag.FromErr(err)
 	}
 	return diags

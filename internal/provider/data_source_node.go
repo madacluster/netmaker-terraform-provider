@@ -2,8 +2,7 @@ package provider
 
 import (
 	"context"
-	"strconv"
-	"time"
+	"fmt"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
@@ -36,8 +35,7 @@ func dataSourceNodeRead(ctx context.Context, d *schema.ResourceData, meta interf
 	}
 	helper.SetNodeSchemaData(d, node, netID)
 
-	// always run
-	d.SetId(strconv.FormatInt(time.Now().Unix(), 10))
+	d.SetId(fmt.Sprintf("%s-%s", netID, mac))
 
 	return diags
 }

@@ -56,8 +56,13 @@ func resourceAccessKeyRead(ctx context.Context, d *schema.ResourceData, meta int
 	if err != nil {
 		return diag.FromErr(err)
 	}
+	if accessKey == nil {
+		// The key was deleted outside Terraform: drop it from state so it is recreated.
+		d.SetId("")
+		return diags
+	}
 
-	if helper.SetAccessKeySchemaData(d, accessKey, netid) != nil {
+	if err := helper.SetAccessKeySchemaData(d, accessKey, netid); err != nil {
 		return diag.FromErr(err)
 	}
 	return diags

@@ -16,7 +16,7 @@ Run the tests matching `$ARGUMENTS` (a test name or regex), or both packages if 
    - Selected: `TF_ACC=1 go test ./helper/ ./internal/provider/ -run '<regex>' -v -p 1 -count=1 -timeout 120m`
    - All: run `./internal/provider/` first, then `./helper/`, because the helper tests delete `netmakertest`.
 6. Interpret failures before blaming the current change:
-   - `TestAccDataSourceAccessKey` omits the required `uses` attribute, so it fails on any server.
+   - `signal: segmentation fault` from Terraform on Apple Silicon comes from amd64 emulation, not the provider. Rerun the test or check it in CI.
    - In a full helper run, `TestClient_CreateNetwork` may fail because step 4 already created the network. Without step 4, the access key tests run before the network exists.
    - For anything else, offer to compare with a run on `main` against a fresh container.
 7. If you started the server, run `docker compose down`. There is no volume, so this discards all test state. Do this even if the tests failed.

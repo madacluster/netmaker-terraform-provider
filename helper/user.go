@@ -149,11 +149,9 @@ func CreateUserFromSchemaData(d *schema.ResourceData) *models.User {
 	user := &models.User{}
 	user.UserName = d.Get("username").(string)
 	user.Password = d.Get("password").(string)
-	networks := d.Get("network")
-	if networks != nil {
-		user.Networks = d.Get("network").([]string)
-	} else {
-		user.Networks = []string{}
+	user.Networks = []string{}
+	for _, network := range d.Get("networks").([]interface{}) {
+		user.Networks = append(user.Networks, network.(string))
 	}
 
 	return user
@@ -170,9 +168,10 @@ func (c *Client) CreateAdminUserFromSchema(d *schema.ResourceData) (*models.User
 }
 
 func SetUserSchemaData(d *schema.ResourceData, user *models.User) error {
-	d.Set("username", user.UserName)
-	d.Set("network", user.Networks)
-	return nil
+	if err := d.Set("username", user.UserName); err != nil {
+		return err
+	}
+	return d.Set("networks", user.Networks)
 }
 
 func (c *Client) UpdateUserFromSchema(d *schema.ResourceData) (*models.User, error) {
