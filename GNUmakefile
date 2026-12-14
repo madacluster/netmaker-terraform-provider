@@ -5,6 +5,7 @@ NAME=netmaker
 BINARY=terraform-provider-${NAME}
 VERSION=0.2
 OS_ARCH=darwin_amd64
+GOLANGCI_LINT_VERSION=v2.16.0
 
 default: install
 
@@ -35,3 +36,6 @@ test:
 
 testacc: 
 	TF_ACC=1 go test $(TEST) -v $(TESTARGS) -timeout 120m   
+
+lint:
+	go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@${GOLANGCI_LINT_VERSION} run $(LINT_ARGS) ./...
