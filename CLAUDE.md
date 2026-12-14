@@ -8,11 +8,12 @@ Terraform provider for Netmaker, built on `terraform-plugin-sdk/v2` (not plugin-
 
 - The only test that runs without a server is `go test ./internal/provider/ -run '^TestProvider$'`. It validates all schemas and registrations; run it with `make lint` after every change.
 - `make lint` reports only issues added since `main`. Use it rather than a globally installed `golangci-lint`, which may be too old for the local Go version.
-- `TF_ACC` does not gate anything: the `TestAcc*` tests use `resource.UnitTest`, and `helper/` tests make real HTTP calls. `go test ./...` and `make test` always hit a live Netmaker.
+- `TF_ACC` does not gate any test, but setting it makes `d.Set` panic on an invalid attribute, as in CI. The `TestAcc*` tests use `resource.UnitTest`, and `helper/` tests make real HTTP calls. `go test ./...` and `make test` always hit a live Netmaker.
 - The tests hardcode `http://localhost:8081` and the admin credentials; `NETMAKER_*` env vars don't redirect them. Start the server with `docker compose up -d`. The first client to connect creates the admin user.
 - Tests share server state and fixture names across both packages. Use `-p 1 -count=1`, and don't add `t.Parallel()`.
 - Some tests depend on objects that other tests create, so failures may predate your change. Compare with a run on `main` before blaming it.
-- CI never starts a Netmaker server and doesn't run the `helper/` tests.
+- CI starts Netmaker with Docker Compose and runs the `internal/provider/` tests. From `helper/` it runs only `TestClient_CreateNetwork`, to seed `netmakertest`.
+- On Apple Silicon, amd64 Terraform under emulation segfaults at random. Check such failures in CI.
 
 ## Architecture
 
